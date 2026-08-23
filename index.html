@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Financial Loan Tracker</title>
+    <title>Financial Loan Management System</title>
     <style>
         :root {
             --primary-color: #2c3e50;
@@ -17,17 +17,90 @@
             font-family: Arial, sans-serif;
             background-color: var(--background-color);
             margin: 0;
-            padding: 20px;
+            padding: 0;
             color: #333;
         }
 
+        /* Navigation Bar */
+        nav {
+            background-color: var(--primary-color);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        nav h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .nav-menu {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropbtn {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 10px 16px;
+            font-size: 14px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .dropbtn:hover {
+            background-color: #219653;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background-color: #ffffff;
+            min-width: 180px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 1;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .dropdown-content a {
+            color: #333;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            font-size: 14px;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f1f1f1;
+        }
+
+        .nav-menu:hover .dropdown-content {
+            display: block;
+        }
+
+        /* Container layout */
         .container {
             max-width: 1250px;
-            margin: 0 auto;
+            margin: 30px auto;
             background: #ffffff;
-            padding: 20px;
+            padding: 25px;
             border-radius: 8px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-view {
+            display: none;
+        }
+
+        .section-view.active {
+            display: block;
         }
 
         h2 {
@@ -83,22 +156,22 @@
             color: white;
         }
 
-        #submitBtn {
+        .submit-btn {
             background-color: var(--accent-color);
             flex: 2;
         }
 
-        #submitBtn:hover {
+        .submit-btn:hover {
             background-color: #219653;
         }
 
-        #cancelBtn {
+        .cancel-btn {
             background-color: #95a5a6;
             flex: 1;
             display: none;
         }
 
-        #cancelBtn:hover {
+        .cancel-btn:hover {
             background-color: #7f8c8d;
         }
 
@@ -115,7 +188,7 @@
         }
 
         th, td {
-            padding: 10px 10px;
+            padding: 10px;
             border: 1px solid var(--border-color);
             font-size: 13px;
         }
@@ -163,87 +236,160 @@
 </head>
 <body>
 
-<div class="container">
-    <h2>Financial Loan Record Tracker</h2>
-    
-    <!-- Entry / Edit Form -->
-    <form id="loanForm">
-        <input type="hidden" id="editIndex" value="">
-        <div class="form-group">
-            <label for="company">Company Name</label>
-            <input type="text" id="company" placeholder="Company" required>
+    <!-- Navigation Bar with Dropdown Menu -->
+    <nav>
+        <h1>Loan Management System</h1>
+        <div class="nav-menu">
+            <button class="dropbtn">Menu ▼</button>
+            <div class="dropdown-content">
+                <a href="#" onclick="switchTab('company')">Company Loans</a>
+                <a href="#" onclick="switchTab('personal')">Personal Loans</a>
+            </div>
         </div>
-        <div class="form-group">
-            <label for="date">Date</label>
-            <input type="date" id="date" required>
-        </div>
-        <div class="form-group">
-            <label for="loanAmount">Loan Amount</label>
-            <input type="number" step="0.01" id="loanAmount" placeholder="0.00" required>
-        </div>
-        <div class="form-group">
-            <label for="payableAmount">ගෙවිය යුතු මුදල</label>
-            <input type="number" step="0.01" id="payableAmount" placeholder="0.00" required>
-        </div>
-        <div class="form-group">
-            <label for="dueDate">ගෙවිය යුතු දිනය</label>
-            <input type="date" id="dueDate" required>
-        </div>
-        <div class="form-group">
-            <label for="paidAmount">අලුතින් ගෙවූ මුදල</label>
-            <input type="number" step="0.01" id="paidAmount" placeholder="0.00" value="0" required>
-        </div>
-        <div class="btn-container">
-            <button type="submit" id="submitBtn">Add Record</button>
-            <button type="button" id="cancelBtn" onclick="resetForm()">Cancel</button>
-        </div>
-    </form>
+    </nav>
 
-    <!-- Table -->
-    <div class="table-responsive">
-        <table id="loanTable">
-            <thead>
-                <tr>
-                    <th>Company Name</th>
-                    <th>Date</th>
-                    <th>Loan Amount</th>
-                    <th>ගෙවිය යුතු මුදල</th>
-                    <th>ගෙවිය යුතු දිනය</th>
-                    <th>ගෙවූ මුදල</th>
-                    <th>Balance</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody id="loanTableBody">
-                <!-- Rows will load dynamically -->
-            </tbody>
-            <tfoot>
-                <tr>
-                    <td colspan="2" style="text-align: right;">Total:</td>
-                    <td id="totalLoan">0.00</td>
-                    <td id="totalPayable">0.00</td>
-                    <td>-</td>
-                    <td id="totalPaid">0.00</td>
-                    <td id="totalBalance">0.00</td>
-                    <td>-</td>
-                </tr>
-            </tfoot>
-        </table>
+    <div class="container">
+
+        <!-- ================= COMPANY LOANS SECTION ================= -->
+        <div id="companySection" class="section-view active">
+            <h2>Company Loan Records</h2>
+            
+            <form id="companyForm">
+                <input type="hidden" id="companyEditIndex" value="">
+                <div class="form-group">
+                    <label for="company">Company Name</label>
+                    <input type="text" id="company" placeholder="Company" required>
+                </div>
+                <div class="form-group">
+                    <label for="date">Date</label>
+                    <input type="date" id="date" required>
+                </div>
+                <div class="form-group">
+                    <label for="loanAmount">Loan Amount</label>
+                    <input type="number" step="0.01" id="loanAmount" placeholder="0.00" required>
+                </div>
+                <div class="form-group">
+                    <label for="payableAmount">ගෙවිය යුතු මුදල</label>
+                    <input type="number" step="0.01" id="payableAmount" placeholder="0.00" required>
+                </div>
+                <div class="form-group">
+                    <label for="dueDate">ගෙවිය යුතු දිනය</label>
+                    <input type="date" id="dueDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="paidAmount">අලුතින් ගෙවූ මුදල</label>
+                    <input type="number" step="0.01" id="paidAmount" placeholder="0.00" value="0" required>
+                </div>
+                <div class="btn-container">
+                    <button type="submit" id="companySubmitBtn" class="submit-btn">Add Record</button>
+                    <button type="button" id="companyCancelBtn" class="cancel-btn" onclick="resetCompanyForm()">Cancel</button>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Company Name</th>
+                            <th>Date</th>
+                            <th>Loan Amount</th>
+                            <th>ගෙවිය යුතු මුදල</th>
+                            <th>ගෙවිය යුතු දිනය</th>
+                            <th>ගෙවූ මුදල</th>
+                            <th>Balance</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="companyTableBody"></tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="2" style="text-align: right;">Total:</td>
+                            <td id="totalLoan">0.00</td>
+                            <td id="totalPayable">0.00</td>
+                            <td>-</td>
+                            <td id="totalPaid">0.00</td>
+                            <td id="totalBalance">0.00</td>
+                            <td>-</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <!-- ================= PERSONAL LOANS SECTION ================= -->
+        <div id="personalSection" class="section-view">
+            <h2>Personal Loan Records</h2>
+            
+            <form id="personalForm">
+                <input type="hidden" id="personalEditIndex" value="">
+                <div class="form-group" style="grid-column: span 2;">
+                    <label for="personalName">Name</label>
+                    <input type="text" id="personalName" placeholder="Person Name" required>
+                </div>
+                <div class="form-group">
+                    <label for="personalAmount">Amount</label>
+                    <input type="number" step="0.01" id="personalAmount" placeholder="0.00" required>
+                </div>
+                <div class="form-group">
+                    <label for="personalDueDate">Due Date</label>
+                    <input type="date" id="personalDueDate" required>
+                </div>
+                <div class="btn-container">
+                    <button type="submit" id="personalSubmitBtn" class="submit-btn">Add Record</button>
+                    <button type="button" id="personalCancelBtn" class="cancel-btn" onclick="resetPersonalForm()">Cancel</button>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Amount</th>
+                            <th>Due Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="personalTableBody"></tbody>
+                    <tfoot>
+                        <tr>
+                            <td style="text-align: right;">Total:</td>
+                            <td id="totalPersonalAmount">0.00</td>
+                            <td colspan="2">-</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
     </div>
-</div>
 
 <script>
-    document.addEventListener('DOMContentLoaded', loadLoans);
+    // Tab Switching Function
+    function switchTab(tabName) {
+        document.getElementById('companySection').classList.remove('active');
+        document.getElementById('personalSection').classList.remove('active');
 
-    const form = document.getElementById('loanForm');
-    const loanTableBody = document.getElementById('loanTableBody');
-    const submitBtn = document.getElementById('submitBtn');
-    const cancelBtn = document.getElementById('cancelBtn');
+        if (tabName === 'company') {
+            document.getElementById('companySection').classList.add('active');
+        } else if (tabName === 'personal') {
+            document.getElementById('personalSection').classList.add('active');
+        }
+    }
 
-    form.addEventListener('submit', function(e) {
+    document.addEventListener('DOMContentLoaded', () => {
+        loadCompanyLoans();
+        loadPersonalLoans();
+    });
+
+    /* ================= COMPANY LOANS SCRIPT ================= */
+    const companyForm = document.getElementById('companyForm');
+    const companyTableBody = document.getElementById('companyTableBody');
+
+    companyForm.addEventListener('submit', function(e) {
         e.preventDefault();
 
-        const editIndex = document.getElementById('editIndex').value;
+        const editIndex = document.getElementById('companyEditIndex').value;
         const company = document.getElementById('company').value;
         const date = document.getElementById('date').value;
         const loanAmount = parseFloat(document.getElementById('loanAmount').value) || 0;
@@ -251,12 +397,11 @@
         const dueDate = document.getElementById('dueDate').value;
         const newlyPaid = parseFloat(document.getElementById('paidAmount').value) || 0;
 
-        let loans = getLoansFromStorage();
+        let loans = getStorageData('companyLoans');
 
         if (editIndex === "") {
-            // New Record
             const balance = payableAmount - newlyPaid;
-            const newLoan = {
+            loans.push({
                 id: Date.now(),
                 company,
                 date,
@@ -265,10 +410,8 @@
                 dueDate,
                 paidAmount: newlyPaid.toFixed(2),
                 balance: balance.toFixed(2)
-            };
-            loans.push(newLoan);
+            });
         } else {
-            // Update Existing Record (Add new payment to old paid amount)
             let loan = loans[editIndex];
             let totalPaid = parseFloat(loan.paidAmount) + newlyPaid;
             let balance = payableAmount - totalPaid;
@@ -285,19 +428,14 @@
             };
         }
 
-        localStorage.setItem('loans', JSON.stringify(loans));
-        loadLoans();
-        resetForm();
+        setStorageData('companyLoans', loans);
+        loadCompanyLoans();
+        resetCompanyForm();
     });
 
-    function getLoansFromStorage() {
-        let loans = localStorage.getItem('loans');
-        return loans ? JSON.parse(loans) : [];
-    }
-
-    function loadLoans() {
-        let loans = getLoansFromStorage();
-        loanTableBody.innerHTML = '';
+    function loadCompanyLoans() {
+        let loans = getStorageData('companyLoans');
+        companyTableBody.innerHTML = '';
         
         let tLoan = 0, tPayable = 0, tPaid = 0, tBalance = 0;
 
@@ -313,12 +451,12 @@
                 <td>${loan.balance}</td>
                 <td>
                     <div class="action-btns">
-                        <button class="edit-btn" onclick="editLoan(${index})">Edit</button>
-                        <button class="delete-btn" onclick="deleteLoan(${loan.id})">Del</button>
+                        <button class="edit-btn" onclick="editCompanyLoan(${index})">Edit</button>
+                        <button class="delete-btn" onclick="deleteCompanyLoan(${loan.id})">Del</button>
                     </div>
                 </td>
             `;
-            loanTableBody.appendChild(row);
+            companyTableBody.appendChild(row);
 
             tLoan += parseFloat(loan.loanAmount);
             tPayable += parseFloat(loan.payableAmount);
@@ -332,38 +470,140 @@
         document.getElementById('totalBalance').innerText = tBalance.toFixed(2);
     }
 
-    function editLoan(index) {
-        let loans = getLoansFromStorage();
+    function editCompanyLoan(index) {
+        let loans = getStorageData('companyLoans');
         let loan = loans[index];
 
-        document.getElementById('editIndex').value = index;
+        document.getElementById('companyEditIndex').value = index;
         document.getElementById('company').value = loan.company;
         document.getElementById('date').value = loan.date;
         document.getElementById('loanAmount').value = loan.loanAmount;
         document.getElementById('payableAmount').value = loan.payableAmount;
         document.getElementById('dueDate').value = loan.dueDate;
-        document.getElementById('paidAmount').value = "0"; // අලුතින් ගෙවන මුදලට 0 දාලා දෙන්නේ අලුත් වාරිකය ලියන්න පහසු වෙන්න
+        document.getElementById('paidAmount').value = "0";
         
-        submitBtn.innerText = "Update Record";
-        cancelBtn.style.display = "block";
+        document.getElementById('companySubmitBtn').innerText = "Update Record";
+        document.getElementById('companyCancelBtn').style.display = "block";
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function resetForm() {
-        form.reset();
-        document.getElementById('editIndex').value = "";
+    function resetCompanyForm() {
+        companyForm.reset();
+        document.getElementById('companyEditIndex').value = "";
         document.getElementById('paidAmount').value = "0";
-        submitBtn.innerText = "Add Record";
-        cancelBtn.style.display = "none";
+        document.getElementById('companySubmitBtn').innerText = "Add Record";
+        document.getElementById('companyCancelBtn').style.display = "none";
     }
 
-    function deleteLoan(id) {
+    function deleteCompanyLoan(id) {
         if(confirm("Are you sure you want to delete this record?")) {
-            let loans = getLoansFromStorage();
+            let loans = getStorageData('companyLoans');
             loans = loans.filter(loan => loan.id !== id);
-            localStorage.setItem('loans', JSON.stringify(loans));
-            loadLoans();
+            setStorageData('companyLoans', loans);
+            loadCompanyLoans();
         }
+    }
+
+
+    /* ================= PERSONAL LOANS SCRIPT ================= */
+    const personalForm = document.getElementById('personalForm');
+    const personalTableBody = document.getElementById('personalTableBody');
+
+    personalForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const editIndex = document.getElementById('personalEditIndex').value;
+        const name = document.getElementById('personalName').value;
+        const amount = parseFloat(document.getElementById('personalAmount').value) || 0;
+        const dueDate = document.getElementById('personalDueDate').value;
+
+        let personalLoans = getStorageData('personalLoans');
+
+        if (editIndex === "") {
+            personalLoans.push({
+                id: Date.now(),
+                name,
+                amount: amount.toFixed(2),
+                dueDate
+            });
+        } else {
+            personalLoans[editIndex] = {
+                ...personalLoans[editIndex],
+                name,
+                amount: amount.toFixed(2),
+                dueDate
+            };
+        }
+
+        setStorageData('personalLoans', personalLoans);
+        loadPersonalLoans();
+        resetPersonalForm();
+    });
+
+    function loadPersonalLoans() {
+        let personalLoans = getStorageData('personalLoans');
+        personalTableBody.innerHTML = '';
+        
+        let tAmount = 0;
+
+        personalLoans.forEach((item, index) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${item.name}</td>
+                <td>${item.amount}</td>
+                <td>${item.dueDate}</td>
+                <td>
+                    <div class="action-btns">
+                        <button class="edit-btn" onclick="editPersonalLoan(${index})">Edit</button>
+                        <button class="delete-btn" onclick="deletePersonalLoan(${item.id})">Del</button>
+                    </div>
+                </td>
+            `;
+            personalTableBody.appendChild(row);
+            tAmount += parseFloat(item.amount);
+        });
+
+        document.getElementById('totalPersonalAmount').innerText = tAmount.toFixed(2);
+    }
+
+    function editPersonalLoan(index) {
+        let personalLoans = getStorageData('personalLoans');
+        let item = personalLoans[index];
+
+        document.getElementById('personalEditIndex').value = index;
+        document.getElementById('personalName').value = item.name;
+        document.getElementById('personalAmount').value = item.amount;
+        document.getElementById('personalDueDate').value = item.dueDate;
+
+        document.getElementById('personalSubmitBtn').innerText = "Update Record";
+        document.getElementById('personalCancelBtn').style.display = "block";
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetPersonalForm() {
+        personalForm.reset();
+        document.getElementById('personalEditIndex').value = "";
+        document.getElementById('personalSubmitBtn').innerText = "Add Record";
+        document.getElementById('personalCancelBtn').style.display = "none";
+    }
+
+    function deletePersonalLoan(id) {
+        if(confirm("Are you sure you want to delete this personal loan record?")) {
+            let personalLoans = getStorageData('personalLoans');
+            personalLoans = personalLoans.filter(item => item.id !== id);
+            setStorageData('personalLoans', personalLoans);
+            loadPersonalLoans();
+        }
+    }
+
+    /* Storage Helpers */
+    function getStorageData(key) {
+        let data = localStorage.getItem(key);
+        return data ? JSON.parse(data) : [];
+    }
+
+    function setStorageData(key, data) {
+        localStorage.setItem(key, JSON.stringify(data));
     }
 </script>
 
